@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b1220">
+  <title>Optik Form Okuyucu</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Masaüstü tarayıcı görünümü -->
+  <main id="desktopView" class="desktop-box hidden">
+    <h1>Optik Form Okuyucu</h1>
+    <p class="desktop-msg">Diğer işlemlerin yapılabilmesi için uygulamanın mobil cihazdan açılması gerekir.</p>
+    <a class="btn btn-primary" href="./form.html" target="_blank" rel="noopener">Optik Formu Aç / Yazdır</a>
+  </main>
+
+  <!-- Mobil PWA görünümü -->
+  <div id="mobileApp" class="app-shell hidden">
+    <header class="app-header">
+      <h1>Optik Form Okuyucu</h1>
+      <p class="sub">25 Soru • 5 Seçenek • 9 Haneli Öğrenci No</p>
+      <a class="btn btn-secondary btn-sm" href="./form.html" target="_blank" rel="noopener">Optik Form Sayfasını Aç / Yazdır</a>
+    </header>
+
+    <section class="verify-box">
+      <label class="checkbox-label">
+        <input type="checkbox" id="threeStepCheckbox" checked>
+        <span>ÜÇ AŞAMALI DOĞRULAMA</span>
+      </label>
+      <small>Etkinleştirildiğinde ardışık 3 okumada numara ve cevaplar birebir aynı olmalıdır.</small>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="key" role="tab">Anahtar</button>
+      <button class="tab-btn" data-tab="scan" role="tab">Öğrenci Tarama</button>
+      <button class="tab-btn" data-tab="results" role="tab">Sonuçlar</button>
+    </nav>
+
+    <!-- SEKME 1: CEVAP ANAHTARI -->
+    <section id="tab-key" class="tab-panel active">
+      <div class="card">
+        <h2>1. Cevap Anahtarını Tanımla</h2>
+        <p class="hint">
+          Öğrenci numarası <strong>000000000</strong> olan formu okutun.
+          Formun ÜST kenarı kameranın SOLUNA bakmalı (saat yönünün tersine 90°).
+          Dört köşe işareti de kadrajda görünmelidir.
+        </p>
+
+        <div class="cam-controls">
+          <button id="btnOpenKeyCam" class="btn btn-primary">Kamerayı Aç</button>
+          <button id="btnCloseKeyCam" class="btn btn-ghost hidden">Kamerayı Kapat</button>
+          <button id="btnTorchKey" class="btn btn-secondary" disabled>Feneri Aç</button>
+        </div>
+
+        <div id="keyStageWrap" class="camera-wrap hidden">
+          <video id="keyVideo" playsinline muted autoplay></video>
+          <canvas id="keyProcessCanvas" class="hidden"></canvas>
+          <div id="keyStepBadge" class="step-badge hidden"></div>
+          <div id="keyOrientBanner" class="orient-banner hidden"></div>
+        </div>
+        <p id="keyStatusText" class="status-line"></p>
+      </div>
+
+      <div id="keyPreviewCard" class="card hidden">
+        <div class="card-row">
+          <h3>Kayıtlı Cevap Anahtarı</h3>
+          <button id="btnDeleteKey" class="btn btn-danger btn-sm">Anahtarı Sil ve Yeniden Okut</button>
+        </div>
+        <p id="keyMetaText" class="hint"></p>
+        <div id="keyAnswersGrid" class="key-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: ÖĞRENCİ TARAMA -->
+    <section id="tab-scan" class="tab-panel">
+      <div class="card">
+        <h2>2. Öğrenci Formunu Tara</h2>
+        <p class="hint">
+          Kamerayı forma tuttuğunuzda otomatik algılanır ve okunur.
+          Üst kenarı kameranın SOLUNA bakacak şekilde tutun.
+        </p>
+
+        <div class="field-group">
+          <label for="manualStudentName">Ad Soyad (Kayıtta yoksa elle girilir):</label>
+          <input id="manualStudentName" type="text" placeholder="Örn: Nihat Çamlıbel">
+        </div>
+
+        <div class="cam-controls">
+          <button id="btnOpenScanCam" class="btn btn-primary">Kamerayı Aç</button>
+          <button id="btnCloseScanCam" class="btn btn-ghost hidden">Kamerayı Kapat</button>
+          <button id="btnTorchScan" class="btn btn-secondary" disabled>Feneri Aç</button>
+        </div>
+
+        <div id="scanStageWrap" class="camera-wrap hidden">
+          <video id="scanVideo" playsinline muted autoplay></video>
+          <canvas id="scanProcessCanvas" class="hidden"></canvas>
+          <div id="scanStepBadge" class="step-badge hidden"></div>
+          <div id="scanOrientBanner" class="orient-banner hidden"></div>
+        </div>
+        <p id="scanStatusText" class="status-line"></p>
+      </div>
+
+      <div id="lastScanCard" class="card hidden"></div>
+    </section>
+
+    <!-- SEKME 3: SONUÇLAR -->
+    <section id="tab-results" class="tab-panel">
+      <div class="card">
+        <div class="actions-row">
+          <button id="btnExportCsv" class="btn btn-primary">CSV İndir</button>
+          <button id="btnClearResults" class="btn btn-danger">Sonuçları Sil</button>
+        </div>
+        <p class="hint">Sonuçlar bu cihazın yerel depolama alanında korunur.</p>
+      </div>
+
+      <div id="resultsContainer"></div>
+    </section>
+  </div>
+
+  <!-- Başarılı okuma pop-up'ı: siyah arka plan, yeşil yazı -->
+  <div id="successPopup" class="success-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Kapatılması zorunlu kritik uyarı pop-up'ı: kırmızı arka plan, siyah yazı -->
+  <div id="mandatoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-critical">
+      <h3>Uyarı</h3>
+      <p id="mandatoryModalText"></p>
+      <button id="btnCloseMandatoryModal" class="btn btn-dark">Tamam</button>
+    </div>
+  </div>
+
+  <!-- Onay penceresi -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-confirm">
+      <h3>Onay Gerekli</h3>
+      <p id="confirmModalText"></p>
+      <div class="actions-row">
+        <button id="btnConfirmYes" class="btn btn-danger">Evet, Sil</button>
+        <button id="btnConfirmNo" class="btn btn-secondary">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
